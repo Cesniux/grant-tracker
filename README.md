@@ -17,7 +17,7 @@ Version 1 is in progress.
 - [x] Expected calls: a separate list of calls likely to open in the next year or two, turned into a real call once announced
 - [x] Applications with status, notes, budget and files
 - [x] Dashboard: open calls I can apply for, deadlines within 14 days, applications in progress
-- [ ] Reminder emails 30, 14 and 3 days before deadlines (scheduler + Redis queue)
+- [x] Reminder emails 30, 14 and 3 days before deadlines (daily scheduled check + Redis queue)
 - [ ] Docker Compose (app, MySQL, Redis, queue worker)
 
 Later: an iCal feed, and a Node/TypeScript worker that reads a separate, dedicated
@@ -39,6 +39,23 @@ php artisan serve
 
 Log in as `demo@example.com` with the password from `DEMO_PASSWORD` (default `demo-password`).
 The demo data is made up.
+
+## Reminders
+
+Every morning at 07:00 (Vilnius time) the scheduler runs `php artisan reminders:send`.
+It queues one email for each call whose deadline is exactly 30, 14 or 3 days away,
+skipping calls closed to private individuals and calls marked "not for me", submitted,
+won or not won. A queue worker sends them. Each reminder is recorded, so running the
+check twice never sends the same email twice.
+
+To try it locally with Redis:
+
+```bash
+QUEUE_CONNECTION=redis MAIL_MAILER=log php artisan reminders:send
+QUEUE_CONNECTION=redis MAIL_MAILER=log php artisan queue:work --stop-when-empty
+```
+
+The email lands in `storage/logs/laravel.log`.
 
 ## Tests
 
