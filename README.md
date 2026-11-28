@@ -18,12 +18,45 @@ Version 1 is in progress.
 - [x] Applications with status, notes, budget and files
 - [x] Dashboard: open calls I can apply for, deadlines within 14 days, applications in progress
 - [x] Reminder emails 30, 14 and 3 days before deadlines (daily scheduled check + Redis queue)
-- [ ] Docker Compose (app, MySQL, Redis, queue worker)
+- [x] Docker Compose (app, MySQL, Redis, queue worker, scheduler)
 
 Later: an iCal feed, and a Node/TypeScript worker that reads a separate, dedicated
 inbox for funding newsletters. It never reads a personal mailbox.
 
-## Run it locally
+## Run it with Docker
+
+One image runs three containers: the web app, the queue worker and the scheduler.
+MySQL and Redis run next to them.
+
+1. Create a `.env` file next to `docker-compose.yml` with at least:
+
+   ```
+   APP_KEY=base64:...        # from: php artisan key:generate --show
+   DB_PASSWORD=pick-a-long-password
+   ```
+
+   Optional: `APP_URL`, `APP_PORT` (default 8080), `DEMO_PASSWORD`, and `MAIL_*`
+   settings. Without `MAIL_*`, emails are written to the log instead of sent.
+
+2. Start everything:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   The app runs its database migrations when it starts.
+
+3. Add the demo user and made-up calls:
+
+   ```bash
+   docker compose exec -u www-data app php artisan db:seed --force
+   ```
+
+4. Open http://localhost:8080.
+
+Logs: `docker compose logs -f app queue scheduler`.
+
+## Run it locally without Docker
 
 Needs PHP 8.3+, Composer and Node 20+.
 

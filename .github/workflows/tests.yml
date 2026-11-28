@@ -45,3 +45,20 @@ jobs:
 
       - name: Execute tests
         run: php artisan test
+
+  docker:
+    runs-on: ubuntu-latest
+
+    name: Docker image builds
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -t grant-tracker:ci .
+
+      - name: Check PHP extensions in the image
+        run: docker run --rm --entrypoint php grant-tracker:ci -m | grep -E '^(pdo_mysql|redis|intl|pcntl|zip)$' | wc -l | grep -qx 5
