@@ -26,7 +26,7 @@
                 <li @class(['rounded-lg border border-stone-200 bg-white p-4', 'text-stone-400' => $call->isPastDeadline()])>
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <a href="{{ $call->url }}" target="_blank" rel="noopener noreferrer" class="font-medium underline">{{ $call->title }}</a>
+                            <a href="{{ route('calls.show', $call) }}" class="font-medium underline">{{ $call->title }}</a>
                             <p class="text-sm text-stone-500">{{ $call->funder }}</p>
                         </div>
                         <a href="{{ route('calls.edit', $call) }}" class="shrink-0 text-sm underline">Edit</a>
@@ -42,6 +42,8 @@
                         <dd>{{ $call->projects->map->label()->join(', ') ?: '—' }}</dd>
                         <dt class="text-stone-500">Individuals</dt>
                         <dd>{{ $call->individuals_eligible->label() }}</dd>
+                        <dt class="text-stone-500">Status</dt>
+                        <dd>{{ $call->application?->status->label() ?? '—' }}</dd>
                     </dl>
                 </li>
             @endforeach
@@ -57,6 +59,7 @@
                         <th class="px-4 py-3">Region</th>
                         <th class="px-4 py-3">Fits</th>
                         <th class="px-4 py-3">Individuals</th>
+                        <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
@@ -70,7 +73,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3">
-                                <a href="{{ $call->url }}" target="_blank" rel="noopener noreferrer" class="font-medium underline">{{ $call->title }}</a>
+                                <a href="{{ route('calls.show', $call) }}" class="font-medium underline">{{ $call->title }}</a>
                                 <span class="block text-stone-500">{{ $call->funder }}</span>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3">
@@ -79,6 +82,7 @@
                             <td class="px-4 py-3">{{ $call->region->label() }}</td>
                             <td class="px-4 py-3">{{ $call->projects->map->label()->join(', ') ?: '—' }}</td>
                             <td class="px-4 py-3">{{ $call->individuals_eligible->label() }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $call->application?->status->label() ?? '—' }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ route('calls.edit', $call) }}" class="underline">Edit</a>
                             </td>

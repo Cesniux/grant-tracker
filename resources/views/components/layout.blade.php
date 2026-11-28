@@ -11,9 +11,10 @@
     @auth
         <header class="border-b border-stone-200 bg-white">
             <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-                <a href="{{ route('calls.index') }}" class="font-semibold">Grant Tracker</a>
+                <a href="{{ route('dashboard') }}" class="font-semibold">Grant Tracker</a>
                 <div class="flex items-center gap-4 text-sm">
-                    <a href="{{ route('calls.index') }}" @class(['font-medium underline' => request()->routeIs('calls.*')])>Calls</a>
+                    <a href="{{ route('dashboard') }}" @class(['font-medium underline' => request()->routeIs('dashboard')])>Dashboard</a>
+                    <a href="{{ route('calls.index') }}" @class(['font-medium underline' => request()->routeIs('calls.*', 'expected-calls.*')])>Calls</a>
                     <span class="hidden text-stone-500 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\Eligibility;
 use App\Enums\Project;
 use App\Enums\Region;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 
 /**
  * Seeds a demo user with made-up calls. Real calls are never seeded.
@@ -29,7 +31,12 @@ class DatabaseSeeder extends Seeder
         $demo->calls()->delete();
 
         foreach ($this->madeUpCalls() as $call) {
-            $demo->calls()->create($call);
+            $application = Arr::pull($call, 'application');
+            $created = $demo->calls()->create($call);
+
+            if ($application !== null) {
+                $created->application()->create($application);
+            }
         }
 
         $demo->expectedCalls()->delete();
@@ -56,6 +63,7 @@ class DatabaseSeeder extends Seeder
                 'region' => Region::NordicBaltic,
                 'individuals_eligible' => Eligibility::Yes,
                 'projects' => [Project::Album],
+                'application' => ['status' => ApplicationStatus::Preparing, 'budget_eur' => 7400, 'notes' => 'Need two quotes from studios.'],
             ],
             [
                 'funder' => 'Vilnius Arts Council (demo)',
@@ -77,6 +85,7 @@ class DatabaseSeeder extends Seeder
                 'region' => Region::Eu,
                 'individuals_eligible' => Eligibility::Yes,
                 'projects' => [Project::Book, Project::Audiobook],
+                'application' => ['status' => ApplicationStatus::Submitted, 'budget_eur' => 12000, 'notes' => 'Submitted early. Results expected in spring.'],
             ],
             [
                 'funder' => 'Baltic Mobility Programme',
@@ -97,6 +106,18 @@ class DatabaseSeeder extends Seeder
                 'region' => Region::Eu,
                 'individuals_eligible' => Eligibility::No,
                 'projects' => [Project::Album, Project::MusicVideos],
+                'application' => ['status' => ApplicationStatus::NotForMe, 'budget_eur' => null, 'notes' => 'Registered companies only.'],
+            ],
+            [
+                'funder' => 'Baltic Mobility Programme',
+                'title' => 'Summer seminar travel (last round)',
+                'url' => 'https://example.org/bmp/summer',
+                'deadline' => today()->subMonths(4)->toDateString(),
+                'max_amount_eur' => 900,
+                'region' => Region::NordicBaltic,
+                'individuals_eligible' => Eligibility::Yes,
+                'projects' => [Project::Learning],
+                'application' => ['status' => ApplicationStatus::Won, 'budget_eur' => 850, 'notes' => null],
             ],
         ];
     }

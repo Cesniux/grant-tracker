@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\Eligibility;
 use App\Enums\Project;
 use App\Enums\Region;
@@ -25,6 +26,7 @@ class CallController extends Controller
 
         $calls = $request->user()->calls()
             ->when(! $showIneligible, fn ($query) => $query->excludingIneligible())
+            ->with('application')
             ->orderBy('deadline')
             ->get();
 
@@ -74,6 +76,21 @@ class CallController extends Controller
         });
 
         return redirect()->route('calls.index')->with('status', 'Call added.');
+    }
+
+    /**
+     * One call with my application to it: status, budget, notes and files.
+     */
+    public function show(Call $call): View
+    {
+        Gate::authorize('view', $call);
+
+        $call->load('application.files');
+
+        return view('calls.show', [
+            'call' => $call,
+            'statuses' => ApplicationStatus::cases(),
+        ]);
     }
 
     public function edit(Call $call): View

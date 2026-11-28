@@ -34,6 +34,7 @@ class CallTest extends TestCase
 
     public function test_guests_are_sent_to_the_login_page(): void
     {
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->get(route('calls.index'))->assertRedirect(route('login'));
     }
 

@@ -15,8 +15,8 @@ Version 1 is in progress.
 - [x] Calls: list, add, edit, delete
 - [x] Eligibility field ("open to private individuals"); calls marked "no" are hidden by default
 - [x] Expected calls: a separate list of calls likely to open in the next year or two, turned into a real call once announced
-- [ ] Applications with status, notes, budget and files
-- [ ] Dashboard
+- [x] Applications with status, notes, budget and files
+- [x] Dashboard: open calls I can apply for, deadlines within 14 days, applications in progress
 - [ ] Reminder emails 30, 14 and 3 days before deadlines (scheduler + Redis queue)
 - [ ] Docker Compose (app, MySQL, Redis, queue worker)
 

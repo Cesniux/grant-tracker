@@ -20,7 +20,7 @@ class LoginTest extends TestCase
         $user = User::factory()->create(['password' => 'secret-words']);
 
         $this->post(route('login'), ['email' => $user->email, 'password' => 'secret-words'])
-            ->assertRedirect(route('calls.index'));
+            ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
 
         $this->post(route('logout'))->assertRedirect(route('login'));
