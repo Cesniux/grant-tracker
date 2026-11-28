@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Call::class);
     }
+
+    /**
+     * @return HasMany<ExpectedCall, $this>
+     */
+    public function expectedCalls(): HasMany
+    {
+        return $this->hasMany(ExpectedCall::class);
+    }
 }

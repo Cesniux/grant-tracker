@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Enums\Eligibility;
 use App\Enums\Project;
 use App\Enums\Region;
+use App\Models\Concerns\HasEligibility;
 use Database\Factories\CallFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Call extends Model
 {
     /** @use HasFactory<CallFactory> */
-    use HasFactory;
+    use HasEligibility, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -55,17 +54,6 @@ class Call extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Leave out calls that are closed to private individuals.
-     *
-     * @param  Builder<Call>  $query
-     */
-    #[Scope]
-    protected function excludingIneligible(Builder $query): void
-    {
-        $query->where('individuals_eligible', '!=', Eligibility::No->value);
     }
 
     public function isPastDeadline(): bool

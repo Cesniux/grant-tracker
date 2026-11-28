@@ -31,6 +31,12 @@ class DatabaseSeeder extends Seeder
         foreach ($this->madeUpCalls() as $call) {
             $demo->calls()->create($call);
         }
+
+        $demo->expectedCalls()->delete();
+
+        foreach ($this->madeUpExpectedCalls() as $expectedCall) {
+            $demo->expectedCalls()->create($expectedCall);
+        }
     }
 
     /**
@@ -91,6 +97,39 @@ class DatabaseSeeder extends Seeder
                 'region' => Region::Eu,
                 'individuals_eligible' => Eligibility::No,
                 'projects' => [Project::Album, Project::MusicVideos],
+            ],
+        ];
+    }
+
+    /**
+     * Invented calls that are expected to open later, for the public demo only.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function madeUpExpectedCalls(): array
+    {
+        return [
+            [
+                'funder' => 'Northern Lights Music Fund',
+                'title' => 'Touring and promotion support (yearly)',
+                'url' => 'https://example.org/northern-lights/touring',
+                'expected_month' => today()->addMonths(3)->startOfMonth()->toDateString(),
+                'max_amount_eur' => 5000,
+                'region' => Region::NordicBaltic,
+                'individuals_eligible' => Eligibility::Yes,
+                'projects' => [Project::Album],
+                'notes' => 'Opened in early spring the last two years.',
+            ],
+            [
+                'funder' => 'European Story Foundation',
+                'title' => 'Audiobook production round',
+                'url' => null,
+                'expected_month' => today()->addMonths(11)->startOfMonth()->toDateString(),
+                'max_amount_eur' => null,
+                'region' => Region::Eu,
+                'individuals_eligible' => Eligibility::Unclear,
+                'projects' => [Project::Audiobook],
+                'notes' => 'Mentioned in their newsletter as "coming next year".',
             ],
         ];
     }

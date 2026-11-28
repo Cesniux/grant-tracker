@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CallController;
+use App\Http\Controllers\ExpectedCallController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -14,4 +15,5 @@ Route::middleware('auth')->group(function () {
 
     Route::redirect('/', '/calls');
     Route::resource('calls', CallController::class)->except('show');
+    Route::resource('expected-calls', ExpectedCallController::class)->except(['index', 'show']);
 });

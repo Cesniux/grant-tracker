@@ -14,6 +14,7 @@ Version 1 is in progress.
 - [x] Log in (owner + demo user)
 - [x] Calls: list, add, edit, delete
 - [x] Eligibility field ("open to private individuals"); calls marked "no" are hidden by default
+- [x] Expected calls: a separate list of calls likely to open in the next year or two, turned into a real call once announced
 - [ ] Applications with status, notes, budget and files
 - [ ] Dashboard
 - [ ] Reminder emails 30, 14 and 3 days before deadlines (scheduler + Redis queue)

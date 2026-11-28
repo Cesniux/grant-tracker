@@ -7,8 +7,10 @@ use App\Enums\Project;
 use App\Enums\Region;
 use App\Http\Requests\CallRequest;
 use App\Models\Call;
+use App\Models\ExpectedCall;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -26,20 +28,50 @@ class CallController extends Controller
             ->orderBy('deadline')
             ->get();
 
+        $expectedCalls = $request->user()->expectedCalls()
+            ->when(! $showIneligible, fn ($query) => $query->excludingIneligible())
+            ->orderBy('expected_month')
+            ->get();
+
         return view('calls.index', [
             'calls' => $calls,
+            'expectedCalls' => $expectedCalls,
             'showIneligible' => $showIneligible,
         ]);
     }
 
-    public function create(): View
+    /**
+     * Show the add form. With ?expected_call=ID the form starts filled in from that expected call.
+     */
+    public function create(Request $request): View
     {
-        return view('calls.create', $this->formOptions() + ['call' => new Call]);
+        $call = new Call;
+        $expectedCall = null;
+
+        if ($request->filled('expected_call')) {
+            $expectedCall = ExpectedCall::query()->findOrFail($request->integer('expected_call'));
+            Gate::authorize('view', $expectedCall);
+
+            $call->fill($expectedCall->only([
+                'funder', 'title', 'url', 'max_amount_eur', 'region', 'individuals_eligible', 'projects', 'notes',
+            ]));
+        }
+
+        return view('calls.create', $this->formOptions() + ['call' => $call, 'expectedCall' => $expectedCall]);
     }
 
+    /**
+     * Save a new call. If it came from an expected call, that expected call is removed in the same step.
+     */
     public function store(CallRequest $request): RedirectResponse
     {
-        $request->user()->calls()->create($request->validated());
+        DB::transaction(function () use ($request): void {
+            $request->user()->calls()->create($request->safe()->except('expected_call_id'));
+
+            if ($request->filled('expected_call_id')) {
+                $request->user()->expectedCalls()->whereKey($request->integer('expected_call_id'))->delete();
+            }
+        });
 
         return redirect()->route('calls.index')->with('status', 'Call added.');
     }
@@ -55,7 +87,7 @@ class CallController extends Controller
     {
         Gate::authorize('update', $call);
 
-        $call->update($request->validated());
+        $call->update($request->safe()->except('expected_call_id'));
 
         return redirect()->route('calls.index')->with('status', 'Call saved.');
     }
