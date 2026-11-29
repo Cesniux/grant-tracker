@@ -56,6 +56,32 @@ MySQL and Redis run next to them.
 
 Logs: `docker compose logs -f app queue scheduler`.
 
+## Deploy to a server
+
+`deploy/setup.sh` sets up a fresh Ubuntu 24.04 server with two copies of the app:
+
+- **private**: real calls, reminder emails sent through Resend (SMTP)
+- **demo**: made-up calls, demo login shown on the login page, uploads and
+  emails switched off, data reset every night at 03:00
+
+Caddy sits in front of both and gets HTTPS certificates by itself. The apps
+listen only on 127.0.0.1.
+
+Before you start, point two DNS A records at the server, for example
+`tracker.example.com` and `grants.example.com`. Then, as root on the server:
+
+```bash
+apt-get update && apt-get install -y git
+git clone https://github.com/Cesniux/grant-tracker.git /opt/grant-tracker
+bash /opt/grant-tracker/deploy/setup.sh
+```
+
+The script asks for the two addresses, your email, the sender address and the
+Resend API key. Secrets are stored in `/etc/grant-tracker` (root only), never
+in the repository. It also asks for a password for your login.
+
+Later updates: `bash /opt/grant-tracker/deploy/update.sh`.
+
 ## Run it locally without Docker
 
 Needs PHP 8.3+, Composer and Node 20+.

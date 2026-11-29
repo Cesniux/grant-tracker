@@ -33,6 +33,10 @@ class ApplicationFileController extends Controller
     {
         Gate::authorize('update', $call);
 
+        if (config('app.demo_mode')) {
+            return redirect()->route('calls.show', $call)->withErrors(['file' => 'File uploads are turned off in the demo.']);
+        }
+
         $request->validate([
             'file' => ['required', File::types(self::ALLOWED_EXTENSIONS)->max(self::MAX_KILOBYTES)],
         ]);

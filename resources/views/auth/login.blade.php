@@ -2,6 +2,14 @@
     <div class="mx-auto mt-12 max-w-sm">
         <h1 class="mb-6 text-2xl font-semibold">Log in</h1>
 
+        @if (config('app.demo_mode'))
+            <p class="mb-4 rounded-md border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                This is a demo with made-up calls. Log in as <strong>demo@example.com</strong>
+                with the password <strong>{{ config('app.demo_password') }}</strong>.
+                Changes are wiped every night.
+            </p>
+        @endif
+
         <form method="POST" action="{{ route('login') }}" class="space-y-4 rounded-lg border border-stone-200 bg-white p-6">
             @csrf
 

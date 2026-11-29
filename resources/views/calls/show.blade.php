@@ -108,12 +108,16 @@
                     </ul>
                 @endif
 
+                @if (config('app.demo_mode'))
+                    <p class="text-sm text-stone-600">File uploads are turned off in the demo.</p>
+                @else
                 <form method="POST" action="{{ route('calls.application.files.store', $call) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
                     @csrf
                     <input type="file" name="file" required class="text-sm">
                     <button type="submit" class="rounded-md border border-stone-900 px-3 py-1.5 text-sm font-medium hover:bg-stone-100">Attach</button>
                 </form>
                 <p class="mt-2 text-xs text-stone-500">PDF, Word, spreadsheets, text or images. Up to 20 MB.</p>
+                @endif
             @else
                 <p class="text-sm text-stone-600">Save the application first, then you can attach files.</p>
             @endif

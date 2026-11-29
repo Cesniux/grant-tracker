@@ -8,6 +8,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
+    @if (config('app.demo_mode'))
+        <div class="bg-sky-900 px-4 py-1.5 text-center text-xs text-white">Demo: all funders and calls here are made up. Data resets every night.</div>
+    @endif
     @auth
         <header class="border-b border-stone-200 bg-white">
             <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">

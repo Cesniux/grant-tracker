@@ -34,6 +34,8 @@ x-app: &app
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-grants@example.com}
     MAIL_FROM_NAME: "Grant Tracker"
     DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-password}
+    DEMO_MODE: ${DEMO_MODE:-false}
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
   volumes:
     - storage:/var/www/html/storage
   depends_on:
@@ -46,7 +48,8 @@ services:
   app:
     <<: *app
     ports:
-      - "${APP_PORT:-8080}:80"
+      # Only reachable from the machine itself; on a server, Caddy sits in front and adds HTTPS.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/up') === false ? 1 : 0);"]
       interval: 10s
